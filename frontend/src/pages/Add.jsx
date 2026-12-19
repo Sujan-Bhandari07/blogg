@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { assets } from '../assets/assets'
 import { Link, useLocation } from 'react-router-dom'
 import '../styles/Add.css'
-import { useAddblogMutation } from '../services/Blogapi.jsx'
+import { useAddblogMutation, usePublishblogMutation } from '../services/Blogapi.jsx'
 import toast from 'react-hot-toast'
 
 
@@ -16,32 +16,15 @@ const Add = () => {
   const [subtitle, setsubtitle] = useState('')
   const [validationError, setValidationError] = useState('')
 
-  const[addblog, {error,isError, isLoading, isSuccess,data}] = useAddblogMutation()
+  const[addblog, {error, isLoading}] = useAddblogMutation()
+  const [publishBlog, { isLoading: isPublishing }] = usePublishblogMutation()
+  const imagePreview = useMemo(() => _image ? URL.createObjectURL(_image) : assets.upload_area, [_image])
 
-  // Reset form after successful submission
   useEffect(() => {
-    if (isSuccess) {
-      _setImage('')
-      settitle('')
-      setsubtitle('')
-      setdesc('')
-      setCategory('')
-      setPublishNow(false)
-      setValidationError('')
-
-      toast.success(data?.message || 'Blog added successfully!')
+    return () => {
+      if (_image) URL.revokeObjectURL(imagePreview)
     }
-
-    if(isError){
-      toast.error( error?.data?.message)
-    }
-    let id;
-
-    if(isLoading){
-id = toast.loading("Loading")
-    }
-return()=>toast.dismiss(id)
-  }, [isSuccess,isLoading,isError])
+  }, [_image, imagePreview])
 
   const validateForm = () => {
     if (!title || title.trim() === '') {
@@ -66,8 +49,7 @@ return()=>toast.dismiss(id)
     }
     return true
   }
-console.log(isSuccess,data,error)
-  const handlesubmit = (e) => {
+  const handlesubmit = async (e) => {
     e.preventDefault()
     setValidationError('')
 
@@ -83,7 +65,22 @@ console.log(isSuccess,data,error)
     form.append('description', desc)
     form.append('category', category.toLowerCase())
 
-    addblog(form)
+    try {
+      const response = await addblog(form).unwrap()
+      if (publishNow) {
+        await publishBlog(response.data._id).unwrap()
+      }
+      _setImage('')
+      settitle('')
+      setsubtitle('')
+      setdesc('')
+      setCategory('')
+      setPublishNow(false)
+      setValidationError('')
+      toast.success(publishNow ? 'Your story is published.' : response.message || 'Blog added successfully!')
+    } catch (requestError) {
+      toast.error(requestError?.data?.message || 'Could not save your story.')
+    }
   }
 
   return (
@@ -136,19 +133,6 @@ console.log(isSuccess,data,error)
           </div>
         )}
         
-        {isSuccess && (
-          <div className="success-message" style={{
-            padding: '12px 16px',
-            backgroundColor: '#efe',
-            border: '1px solid #cfc',
-            borderRadius: '8px',
-            color: '#3c3',
-            marginBottom: '20px'
-          }}>
-            ✅ Blog added successfully!
-          </div>
-        )}
-
         {/* Upload Thumbnail */}
         <div className="upload-section">
           <label htmlFor="image" className="upload-label">Upload Thumbnail</label>
@@ -156,7 +140,7 @@ console.log(isSuccess,data,error)
           <input onChange={(e)=>_setImage(e.target.files[0])} className='hhh' type="file" id="image" hidden />
         
 
-            <img className='mnb' src={!_image?assets.upload_area:URL.createObjectURL(_image)} alt="Upload" />
+            <img className='mnb' src={imagePreview} alt={_image ? 'Selected blog cover preview' : 'Upload a blog cover'} />
           </label>
         </div>
 
@@ -188,32 +172,13 @@ console.log(isSuccess,data,error)
         <div className="description-section">
           <label className="input-label">Blog Description</label>
           <div className="text-editor">
-            {/* Editor Toolbar */}
-            <div className="editor-toolbar">
-              <select className="format-dropdown">
-                <option>Normal</option>
-                <option>Heading 1</option>
-                <option>Heading 2</option>
-                <option>Heading 3</option>
-              </select>
-              <button className="toolbar-btn" title="Bold"><strong>B</strong></button>
-              <button className="toolbar-btn" title="Italic"><em>I</em></button>
-              <button className="toolbar-btn" title="Underline"><u>U</u></button>
-              <button className="toolbar-btn" title="Link">🔗</button>
-              <button className="toolbar-btn" title="Bullet List">≡</button>
-              <button className="toolbar-btn" title="Numbered List">≣</button>
-              <button className="toolbar-btn" title="Clear Format">✕</button>
-            </div>
-            {/* Editor Content Area */}
-
             <textarea 
+              aria-label="Blog description"
               className="editor-content" 
               onChange={(e)=>setdesc(e.target.value)} 
               value={desc || ''}
               placeholder="Write your blog description here..."
             />
-            {/* AI Generate Button */}
-            <button className="ai-btn">Generate with AI</button>
           </div>
         </div>
 
@@ -249,13 +214,13 @@ console.log(isSuccess,data,error)
         <button  
           onClick={handlesubmit} 
           className="add-blog-btn"
-          disabled={isLoading}
+          disabled={isLoading || isPublishing}
           style={{
-            opacity: isLoading ? 0.6 : 1,
-            cursor: isLoading ? 'not-allowed' : 'pointer'
+            opacity: isLoading || isPublishing ? 0.6 : 1,
+            cursor: isLoading || isPublishing ? 'not-allowed' : 'pointer'
           }}
         >
-          {isLoading ? 'Adding Blog...' : 'Add Blog'}
+          {isLoading ? 'Saving story...' : isPublishing ? 'Publishing story...' : 'Add Blog'}
         </button>
         </div>
       </div>

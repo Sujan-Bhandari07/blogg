@@ -44,7 +44,7 @@ left: 17vw;
 
 .publis {
     font-size: 0.9em;
-    color: #504EEE;
+    color: var(--accent);
     font-size: 1.2rem;
     margin-bottom: 10px;
     text-transform: uppercase;
@@ -67,10 +67,10 @@ left: 17vw;
 
 .author {
     font-size: 1.1em;
-    background-color:#E5EAFF ;
+    background-color: var(--accent-soft);
     font-weight: 500;
 
-    color: #504EEE;
+    color: var(--accent-dark);
 
     border: 1px solid gray;
     padding: .5vh 1.6vh;
@@ -350,6 +350,164 @@ flex-direction: column;
 @media (max-width: 500px) {
     .top {
         padding: 20px;
+    }
+
+    .blog {
+        display: block;
+        width: 100%;
+        margin: 30px auto 80px;
+        padding: 0;
+    }
+
+    .post {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: 0 18px 55px rgb(53 43 33 / 6%);
+    }
+
+    .blog .top {
+        left: 0;
+        width: 100%;
+        padding: 72px 24px 48px;
+        overflow: hidden;
+    }
+
+    .blog .post-glow {
+        position: absolute;
+        z-index: 0;
+        top: -60px;
+        left: 10%;
+        width: 80%;
+        height: 320px;
+        object-fit: cover;
+        opacity: 0.2;
+        pointer-events: none;
+        mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
+    }
+
+    .blog .publis,
+    .blog .post-title,
+    .blog .subtitle,
+    .blog .author {
+        position: relative;
+        z-index: 1;
+    }
+
+    .blog .publis {
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+    }
+
+    .blog .post-title {
+        max-width: 850px;
+        margin: 10px 0;
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.4rem, 5vw, 4.4rem);
+        font-weight: 500;
+        letter-spacing: -0.055em;
+        line-height: 1.04;
+    }
+
+    .blog .subtitle {
+        max-width: 660px;
+        margin: 8px 0 20px;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+
+    .blog .author {
+        border: 1px solid #eadfd5;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        font-size: 0.85rem;
+    }
+
+    .blog .middle {
+        padding: 0 24px;
+    }
+
+    .blog .middle img {
+        width: min(100%, 900px);
+        max-height: 560px;
+        aspect-ratio: 1.8;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .blog .description {
+        left: 0;
+        width: min(100%, 760px);
+        padding: 34px 0 52px;
+        color: #45413c;
+        font-size: 1.08rem;
+        line-height: 1.9;
+        white-space: pre-wrap;
+    }
+
+    .blog .bottom {
+        border-top: 1px solid var(--line);
+        background: #fdfcfb;
+    }
+
+    .blog .commentcount {
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.45rem;
+        font-weight: 500;
+    }
+
+    .blog .sendcomment textarea {
+        border-color: var(--line);
+        border-radius: 8px;
+        background: white;
+    }
+
+    .blog .sendcomment textarea:focus {
+        border-color: #c98d72;
+        outline: 3px solid rgb(189 88 55 / 12%);
+    }
+
+    .blog .sendcomment button {
+        border-radius: 999px;
+        background: var(--ink);
+    }
+
+    .blog .sendcomment button:hover {
+        background: var(--accent-dark);
+    }
+
+    .blog .sendcomment button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    .blog-message {
+        padding: 72px 20px;
+        color: #9b392f;
+        text-align: center;
+    }
+
+    @media (max-width: 600px) {
+        .blog .top {
+            padding: 52px 18px 34px;
+        }
+
+        .blog .middle {
+            padding: 0 18px;
+        }
+
+        .blog .middle img {
+            aspect-ratio: 1.35;
+        }
+
+        .blog .description {
+            font-size: 1rem;
+        }
     }
 
     .title {

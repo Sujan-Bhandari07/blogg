@@ -1,21 +1,18 @@
 import jwt from "jsonwebtoken"
-import { error } from "../utils/Response.js"
 
 const checkauth = async(req,res,next)=>{
     const token = req.cookies?.token
-    console.log(token)
 try {
-    if(!token)return error(res,"Authentication failed")
+    if(!token)return res.status(401).json({success:false,message:"Authentication failed"})
 const decoded = jwt.verify(token,process.env.JWT)
 
-    if(!decoded)return error(res,"Authentication failed")
+    if(!decoded)return res.status(401).json({success:false,message:"Authentication failed"})
 req.user=decoded
     next()
 
-} catch (error) {
-    return error(res,error.message)
+} catch {
+    return res.status(401).json({success:false,message:"Authentication failed"})
 }
-
 }
 
 export default checkauth

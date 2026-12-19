@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { toast } from "react-hot-toast"
 import { Link, useLocation } from 'react-router-dom'
 import { assets } from '../assets/assets'
@@ -6,7 +5,7 @@ import Loader from "../components/Loader.jsx"
 import '../styles/List.css'
 
 import moment from 'moment'
-import { useGetownpostQuery } from '../services/Blogapi'
+import { useGetownpostQuery, usePublishblogMutation } from '../services/Blogapi'
 
 const List = () => {
   const location = useLocation()
@@ -14,23 +13,21 @@ const List = () => {
   const {data,isError,isFetching,error}=useGetownpostQuery(null,{
     refetchOnMountOrArgChange:false
   })
-  console.log(data,error)
+  const [publishBlog, { isLoading: isPublishing }] = usePublishblogMutation()
 
+  const handlePublish = async (blogId) => {
+    try {
+      await publishBlog(blogId).unwrap()
+      toast.success('Your story is published.')
+    } catch (publishError) {
+      toast.error(publishError?.data?.message || 'Could not publish this story.')
+    }
+  }
 
+  if (isFetching) return <Loader />
+  if (isError) return <div className="list list-message" role="alert">{error?.data?.message || 'Your stories could not be loaded.'}</div>
 
-
-  useEffect(() => {
-if(isError){
-  toast.error(error?.data?.message)}
-  
-
-  }, [isError])
-  
-  
-  // Sample blog data (UI only - no functionality)
-  
-
-  return isFetching?<Loader /> :(
+  return (
     <div className="list">
       {/* Sidebar */}
       <div className="sidebar">
@@ -68,24 +65,24 @@ if(isError){
                 </tr>
               </thead>
               <tbody>
-                {data?.data?.map((blog, index) => (
+                {data?.data?.length ? data.data.map((blog, index) => (
                   <tr key={blog._id}>
                     <td>{index + 1}</td>
                     <td className="blog-title-cell">{blog.title}</td>
                     <td>{moment(blog.createdAt).format("MMM DD YYYY")   }</td>
                     <td>
-                      <span className="status-badge">{blog.ispublished?"Published":"Unpublish"}</span>
+                      <span className={`status-badge ${blog.ispublished ? 'published' : 'draft'}`}>{blog.ispublished ? 'Published' : 'Draft'}</span>
                     </td>
                     <td>
 
                       <div className="action-buttons">
-                        <button className={blog.ispublished ? "delete-btn" : "publish-btn"}>
-                          {blog.ispublished ? "x" : <img src={assets.tick_icon} alt="publish" />}
-                        </button>
+                        {blog.ispublished
+                          ? <span className="published-label">Live</span>
+                          : <button className="publish-btn" type="button" disabled={isPublishing} onClick={() => handlePublish(blog._id)}>Publish</button>}
                       </div>
                     </td>
                   </tr>
-                ))}
+                )) : <tr><td className="empty-row" colSpan="5">No stories yet. Your next idea can start here.</td></tr>}
               </tbody>
             </table>
           </div>

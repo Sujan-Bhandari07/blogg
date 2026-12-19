@@ -3,8 +3,10 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 export const userApi = createApi({
   reducerPath: 'userApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: "https://blogg-sfpb.onrender.com" ,
-    credentials:"include" // adjust to your backend URL
+    baseUrl: import.meta.env.VITE_BACKEND_URI || (
+      import.meta.env.DEV ? 'http://localhost:4000' : 'https://blogg-sfpb.onrender.com'
+    ),
+    credentials: 'include'
   }),
 
   endpoints: (builder) => ({
@@ -22,7 +24,12 @@ export const userApi = createApi({
         method:"POST",
         body:data
       }),
-
+    }),
+    logout: builder.mutation({
+      query: () => ({
+        url: '/api/user/logout',
+        method: 'POST'
+      })
     }),
     sendresetotp: builder.mutation({
       query: (data) => ({
@@ -83,4 +90,4 @@ getuser: builder.query({
   }),
 });
 
-export const {useGetuserQuery, useRegisteruserMutation,useLoginMutation,useCheckresetotpMutation ,useSendresetotpMutation, useSendverifyotpMutation, useCheckverifyotpMutation} = userApi;
+export const {useGetuserQuery, useRegisteruserMutation,useLoginMutation,useLogoutMutation,useCheckresetotpMutation ,useSendresetotpMutation, useSendverifyotpMutation, useCheckverifyotpMutation} = userApi;

@@ -29,22 +29,27 @@ const Card = () => {
   })
   
 
-  return !isFetching && isSuccess ? (
+  if (isFetching && !d) return <div className="cards-message" role="status">Finding your next read…</div>
+  if (isError) return <div className="cards-message cards-error" role="alert">{error?.data?.message || 'Stories could not be loaded. Please try again.'}</div>
+
+  return isSuccess ? (
     <>
-      {filteredBlogs && filteredBlogs.length > 0 ? (
+      {filteredBlogs?.length > 0 ? (
         filteredBlogs.map((item) => (
-          <div key={item._id} onClick={() => navigate(`/blog/${item._id}`)} className="card">
-            <img src={item.image} alt={item.title} />
+          <button key={item._id} type="button" onClick={() => navigate(`/blog/${item._id}`)} className="card">
+            <img src={item.image} alt="" loading="lazy" />
             <div className="tala">
               <div className="cat">{item.category}</div>
-              <p className="title">{item.title}</p>
+              <h3 className="card-title">{item.title}</h3>
               <div className="desc">{item.subtitle}</div>
+              <span className="card-read">Read story <span aria-hidden="true">→</span></span>
             </div>
-          </div>
+          </button>
         ))
       ) : (
-        <div className="no-results" style={{ textAlign: 'center', padding: '2rem', width: '100%' }}>
-          <p style={{ fontSize: '1.2rem', color: '#666' }}>No blogs found matching your search.</p>
+        <div className="cards-message">
+          <h3>No stories found</h3>
+          <p>Try a different search or choose another topic.</p>
         </div>
       )}
     </>

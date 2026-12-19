@@ -20,7 +20,7 @@ const createblog = async (req, res) => {
     if (!_id) {
       return error(res, "Authentication failed");
     }
-    const user = User.findOne({ _id });
+    const user = await User.findOne({ _id });
     if (!user) {
       return error(res, "Authentication failed");
     }
@@ -45,7 +45,7 @@ const createblog = async (req, res) => {
     if (!newblog) {
       return error(res, "Couldn't create blog");
     }
-    return success(res, "Blog created");
+    return success(res, "Blog created", { _id: newblog._id });
   } catch (err) {
     return error(res, err.message);
   }
@@ -55,11 +55,7 @@ const getallblog = async (req, res) => {
   const { _id } = req.user;
   try {
     if (!_id) return error(res, "Authentication failed");
-    const blogs = await Blog.find({ });
-    if (blogs.length < 1) {
-      return error(res, "No blog found");
-    }
-
+    const blogs = await Blog.find({ ispublished: true }).sort({ createdAt: -1 });
     return success(res, "Blog found", blogs);
   } catch (error) {
     return error(res, error.message);
@@ -68,8 +64,7 @@ const getallblog = async (req, res) => {
 const listownblog = async (req, res) => {
   const { _id } = req.user;
   try {
-    const blog = await Blog.find({author: _id });
-    if (blog.length < 1) return error(res, "No blog found");
+    const blog = await Blog.find({author: _id }).sort({ createdAt: -1 });
     return success(res, "Blog found", blog);
   } catch (error) {
     return error(res, error.message);
@@ -97,12 +92,16 @@ const postblog = async (req, res) => {
 };
 
 const blogbyid = async (req, res) => {
+  const { _id: userId } = req.user;
   const { blogid } = req.body;
   try {
     if (!blogid) {
       return error(res, "Provide blog ");
     }
-    const blog = await Blog.findOne({ _id: blogid }).populate({
+    const blog = await Blog.findOne({
+      _id: blogid,
+      $or: [{ ispublished: true }, { author: userId }],
+    }).populate({
       path: "comments",
       select:"sender message createdAt",
       populate: {

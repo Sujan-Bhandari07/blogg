@@ -1,8 +1,9 @@
-import React from 'react'
-
 const Loader = () => {
   return (
-    <div>Loader</div>
+    <div className="page-loader" role="status" aria-label="Loading">
+      <span className="loader-spinner" />
+      <span>Getting things ready…</span>
+    </div>
   )
 }
 

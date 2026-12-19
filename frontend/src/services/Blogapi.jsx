@@ -3,7 +3,9 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 export const blogApi = createApi({
   reducerPath: "blogApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: "https://blogg-sfpb.onrender.com",
+    baseUrl: import.meta.env.VITE_BACKEND_URI || (
+      import.meta.env.DEV ? "http://localhost:4000" : "https://blogg-sfpb.onrender.com"
+    ),
     credentials: "include",
   }),
   tagTypes: ['Blog'],
@@ -16,6 +18,15 @@ export const blogApi = createApi({
         body: data,
       }),
       invalidatesTags: ['Blog'],
+    }),
+
+    publishblog: builder.mutation({
+      query: (blogid) => ({
+        url: "/api/blog/postblog",
+        method: "POST",
+        body: { blogid },
+      }),
+      invalidatesTags: ["Blog"],
     }),
 
     getownpost: builder.query({
@@ -40,8 +51,7 @@ export const blogApi = createApi({
         url: "/api/blog/getblogbyid",
         method: "POST",
         body:body
-      }),
-providesTags:["Blog"]
+      })
 
     }),
 
@@ -55,19 +65,7 @@ providesTags:["Blog"]
 
     }),
 
-
-
-
-
-
-    getPostById: builder.query({
-      query: (id) => ({
-        url: `/api/blog/getblog/${id}`,
-        method: "GET",
-      }),
-      providesTags: ['Blog'],
-    }),
   }),
 });
 
-export const { useAddblogMutation,useSendcommentMutation,useGetidpostMutation, useGetownpostQuery, useGetPostByIdQuery,useGetallpostQuery} = blogApi;
+export const { useAddblogMutation, usePublishblogMutation, useSendcommentMutation, useGetidpostMutation, useGetownpostQuery, useGetallpostQuery } = blogApi;

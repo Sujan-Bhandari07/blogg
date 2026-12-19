@@ -53,8 +53,8 @@
 }
 
 .sidebar-item.active {
-  background-color: #eef2ff;
-  color: #6366f1;
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
 .sidebar-item.active::before {
@@ -64,7 +64,7 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background-color: #6366f1;
+  background-color: var(--accent);
   border-radius: 0 4px 4px 0;
 }
 
@@ -171,6 +171,42 @@
   font-size: 0.875rem;
   font-weight: 500;
   border-radius: 6px;
+}
+
+.status-badge.published {
+  background-color: #e5f3e8;
+  color: #356b40;
+}
+
+.status-badge.draft {
+  background-color: #f7efe0;
+  color: #896127;
+}
+
+.empty-row {
+  padding: 36px 16px !important;
+  color: #878178 !important;
+  text-align: center;
+}
+
+.publish-btn {
+  padding: 8px 13px;
+  border: 1px solid #d7b49f;
+  border-radius: 999px;
+  background: #fffaf6;
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.publish-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.publish-btn:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 /* Action Buttons */

@@ -10,27 +10,28 @@ const Hero = () => {
   const dispatch = useDispatch()
   const { searchTerm } = useSelector(state => state.blog)
 
-  const handleSearchChange = (e) => {
-    dispatch(setSearchTerm(e.target.value))
+  const handleSearch = (event) => {
+    event.preventDefault()
   }
 
   return (
-<div className="hero">
-
-<img className='absolute' src={gradient} alt="" />
-  <div className="ai">New:AI feature integrated <img src={star} alt="" /> </div>
-  <div className="title">Your own <span>blogging</span><br />platform.</div>
-  <div className="desc">This is your space to think out loud,to share what matters,and to write without filters.Whether its one word or a thousand,your story starts right here.</div>
-  <div style={{position:'relative',zIndex:30}} className="input">
-    <input 
-      onChange={handleSearchChange} 
+<section className="hero">
+  <img className="hero-glow" src={gradient} alt="" aria-hidden="true" />
+  <div className="hero-kicker"><img src={star} alt="" /> A home for thoughtful writing</div>
+  <h1 className="hero-title">Ideas worth<br /><span>spending time with.</span></h1>
+  <p className="hero-description">Discover perspectives, stories, and useful ideas from a community of curious writers. Find your next read, or share something of your own.</p>
+  <form className="hero-search" onSubmit={handleSearch} role="search">
+    <label className="sr-only" htmlFor="blog-search">Search stories</label>
+    <input
+      id="blog-search"
+      onChange={(event) => dispatch(setSearchTerm(event.target.value))}
       value={searchTerm} 
-      type="text" 
-      placeholder='Search for blogs'
+      type="search"
+      placeholder="Search stories, topics, and ideas"
     />
-    <button onClick={handleSearchChange}>Search</button>
-  </div>
-</div>
+    <button type="submit">Explore stories <span aria-hidden="true">→</span></button>
+  </form>
+</section>
   )
 }
 

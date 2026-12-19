@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useCheckresetotpMutation, useLoginMutation, useRegisteruserMutation, useSendresetotpMutation } from '../services/Userapi.jsx'
 import { setuser } from '../services/Userslice.jsx'
@@ -29,14 +29,9 @@ const Login = () => {
 
 
   const dispatch =  useDispatch()
-  const{isauth}= useSelector(state=>state.user)
-  console.log(isauth)
   const[register,{data:rd,isLoading:risl,isError:rise,error:re,isSuccess:riss}]= useRegisteruserMutation()
 
  const[login,{data:ld,isSuccess:liss,isError:lise,error:le,isLoading:lisl}]  =useLoginMutation()
-
-
- console.log(le)
 
  const[sendotp,{data:sendotpdata,isError:sendotpiserr ,error:sendotperr,isSuccess:sendotpsuccess,isLoading:sendotpisloading}]  =useSendresetotpMutation()
 
@@ -123,13 +118,11 @@ useEffect(() => {
     }
     
     if (sendotpiserr ) {
-      console.error('Send OTP Error:', sendotperr);
       toast.dismiss(); // Dismiss all toasts first
       toast.error(sendotperr?.data?.message || 'Failed to send OTP');
     }
     
     if (sendotpsuccess )  {
-      console.log('OTP sent successfully:', sendotpdata);
       toast.dismiss(); // Dismiss all toasts first
       setShowOtpInput(true)
       toast.success(sendotpdata?.message);
@@ -170,25 +163,12 @@ useEffect(() => {
     };
   }, [ verifyotpiserr, verifyotpisloading,verifyotpissuccess]);
 
-console.log(verifyotpdata,verifyotperr)
-
-
-
-console.log(otp)
-
-console.log(sendotpdata)
-
-
-
-  
   const [formData, setFormData] = useState({
     fullname: '',
     username: '',
     email: '',
     password: ''
   })
-
-  console.log(formData)
 
   useEffect(() => {
     if (showOtpInput && otpInputs.current[0]) {
@@ -254,7 +234,6 @@ console.log(sendotpdata)
 
   const handleSubmit = (e,formdata) => {
     e.preventDefault()
-    // Handle form submission (no functionality - UI only)
     if(isSignup){
 
       register(formdata)
@@ -264,7 +243,6 @@ console.log(sendotpdata)
 
       login(formdata)
     }
-    console.log('Form submitted:',formdata)
   }
 
   const handleForgotPassword = (e) => {
@@ -273,7 +251,6 @@ console.log(sendotpdata)
       toast.error('Please enter your email address');
       return;
     }
-    console.log('Sending OTP to:', formData.email);
     sendotp({email: formData.email})
   }
 
@@ -287,18 +264,31 @@ console.log(sendotpdata)
   return (
     <div className="login-page">
       <div className="login-container">
-        <div className="login-form-section">
+        <aside className="login-branding">
+          <div className="branding-wordmark"><span>Q</span> quickblog</div>
+          <div className="branding-content">
+            <p className="branding-eyebrow">A LITTLE SPACE FOR BIG IDEAS</p>
+            <h1>Good stories<br />stay with <em>us.</em></h1>
+            <p>Read with curiosity. Write with purpose. Find the words and people that make you think.</p>
+          </div>
+          <div className="branding-footer">
+            <span>READ · REFLECT · WRITE</span>
+            <span className="branding-spark" aria-hidden="true">✳</span>
+          </div>
+          <div className="branding-orb branding-orb-one" aria-hidden="true" />
+          <div className="branding-orb branding-orb-two" aria-hidden="true" />
+        </aside>
+        <section className="login-form-section">
           <div className="form-wrapper">
             {!showForgotPassword ? (
               <>
-                {/* Login/Signup Form */}
                 <div className="form-header">
+                  <p className="form-eyebrow">{isSignup ? 'START YOUR STORY' : 'WELCOME BACK'}</p>
                   <h2>{isSignup ? 'Create Account' : 'Welcome Back'}</h2>
-                  <p>{isSignup ? 'Sign up to get started' : 'Please login to your account'}</p>
+                  <p>{isSignup ? 'Join a thoughtful community of readers and writers.' : 'Pick up where your last good idea left off.'}</p>
                 </div>
 
                 <form onSubmit={(e)=>handleSubmit(e,formData)} className="auth-form">
-                  {/* Signup Fields */}
                   {isSignup && (
                     <>
                       <div className="form-group">
@@ -329,7 +319,6 @@ console.log(sendotpdata)
                     </>
                   )}
 
-                  {/* Common Fields */}
                   <div className="form-group">
                     <label htmlFor="email">Email Address</label>
                     <input
@@ -356,7 +345,6 @@ console.log(sendotpdata)
                     />
                   </div>
 
-                  {/* Forgot Password Link - Only for Login */}
                   {!isSignup && (
                     <div className="form-options">
                       <button
@@ -369,13 +357,11 @@ console.log(sendotpdata)
                     </div>
                   )}
 
-                  {/* Submit Button */}
-                  <button  disabled={risl} type="submit" className="submit-btn">
-                    {isSignup ? 'Create Account' : 'Login'}
+                  <button disabled={risl || lisl} type="submit" className="submit-btn">
+                    {risl || lisl ? 'One moment…' : isSignup ? 'Create your account' : 'Sign in'}
                   </button>
                 </form>
 
-                {/* Toggle Login/Signup */}
                 <div className="form-footer">
                   <p>
                     {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
@@ -392,7 +378,8 @@ console.log(sendotpdata)
             ) : showOtpInput ? (
               <>
                 <div className="form-header">
-                  <h2>RESET OTP</h2>
+                  <p className="form-eyebrow">ACCOUNT RECOVERY</p>
+                  <h2>Check your inbox</h2>
                   <p>Enter the 6-digit code sent to {formData.email}</p>
                 </div>
 
@@ -452,8 +439,9 @@ console.log(sendotpdata)
             ) : (
               <>
                 <div className="form-header">
-                  <h2>Send OTP</h2>
-                  <p>Enter your register  email address to receive an OTP</p>
+                  <p className="form-eyebrow">ACCOUNT RECOVERY</p>
+                  <h2>Reset your password</h2>
+                  <p>Enter the email address linked to your account and we’ll send a reset code.</p>
                 </div>
 
                 <form onSubmit={handleForgotPassword} className="auth-form">
@@ -489,7 +477,7 @@ console.log(sendotpdata)
               </>
             )}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )

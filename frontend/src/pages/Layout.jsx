@@ -6,6 +6,9 @@ import arrow from "../assets/arrow.svg"
 import user from "../assets/user_icon.svg"
 import { useDispatch, useSelector } from 'react-redux'
 import { logout } from '../services/Userslice'
+import { useLogoutMutation, userApi } from '../services/Userapi'
+import { blogApi } from '../services/Blogapi'
+import toast from 'react-hot-toast'
 const Layout = () => {
 
 
@@ -13,31 +16,39 @@ const Layout = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const location =useLocation()
+  const [logoutUser] = useLogoutMutation()
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser().unwrap()
+    } catch (error) {
+      toast.error(error?.data?.message || 'Could not end the server session')
+    }
     dispatch(logout())
+    dispatch(userApi.util.resetApiState())
+    dispatch(blogApi.util.resetApiState())
     navigate("/login")
   }
   return (
 <div className="layout">
 <nav>
 
-    <img onClick={()=>navigate("/")} src={logo} alt="" />
+    <img className="brand-logo" onClick={()=>navigate("/")} src={logo} alt="Blogg home" />
 
     {isauth ? (
       <div className="user-menu">
         <img className="ion" src={user} alt="" />
         <div className="ab">
-          <p onClick={handleLogout}>Logout</p>
+          <button type="button" onClick={handleLogout}>Logout</button>
 
-          {!location.pathname.includes("/dashboard") && !location.pathname.includes("/add") && !location.pathname.includes("/list") && <p onClick={()=>navigate("/dashboard")} >Dashboard</p>}
+          {!location.pathname.includes("/dashboard") && !location.pathname.includes("/add") && !location.pathname.includes("/list") && <button type="button" onClick={()=>navigate("/dashboard")} >Dashboard</button>}
           
-         <Link to="/verify-otp"><p>Verify account</p></Link> 
+         <Link to="/verify-otp">Verify account</Link>
         </div>
       </div>
-    ) : (
+    ) : location.pathname !== "/login" ? (
       <button onClick={()=>navigate("/login")} className="login">Login<img src={arrow} alt="" /></button>
-    )}
+    ) : null}
 
 
     

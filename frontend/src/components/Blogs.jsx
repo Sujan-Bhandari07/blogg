@@ -10,11 +10,19 @@ const Blogs = () => {
   const { category } = useSelector(state => state.blog)
   
   return (
-    <div className="blogs">
-      <div className="category">
+    <section className="blogs" aria-label="Browse blog stories">
+      <div className="blogs-heading">
+        <div>
+          <p className="section-eyebrow">THE JOURNAL</p>
+          <h2>Stories for curious minds</h2>
+        </div>
+        <p>Fresh ideas from writers who have something to say.</p>
+      </div>
+      <div className="category" aria-label="Filter by category">
         {blogCategories?.map((item, id) => (
           <button 
-            className={category.toLowerCase() === item.toLowerCase() ? "asdf" : ""} 
+            className={category.toLowerCase() === item.toLowerCase() ? "active" : ""}
+            aria-pressed={category.toLowerCase() === item.toLowerCase()}
             onClick={() => dispatch(setcategory({ cat: item.toLowerCase() }))} 
             key={id}
           >
@@ -27,7 +35,7 @@ const Blogs = () => {
 <Card />
 
     </div>
-  </div>
+      </section>
 
   )
 }

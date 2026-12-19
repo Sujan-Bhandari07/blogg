@@ -2,7 +2,7 @@
 .add {
   display: flex;
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--paper);
   margin-top: 10vh;
 
 }
@@ -56,8 +56,8 @@
 }
 
 .sidebar-item.active {
-  background-color: #eef2ff;
-  color: #6366f1;
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
 .sidebar-item.active::before {
@@ -67,7 +67,7 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background-color: #6366f1;
+  background-color: var(--accent);
   border-radius: 0 4px 4px 0;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .upload-box:hover {
-  border-color: #6366f1;
+  border-color: var(--accent);
   background-color: #f5f5ff;
 } */
 
@@ -136,6 +136,10 @@
   object-fit: cover;
   opacity: 0.4;
   padding: 1rem;
+}
+
+.upload-box img.mnb[src] {
+  opacity: 1;
 }
 
 /* Input Sections */
@@ -162,8 +166,8 @@
 }
 
 .input-field:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(99 86 200 / 12%);
 }
 
 .input-field::placeholder {
@@ -183,8 +187,8 @@
 }
 
 .select-field:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(99 86 200 / 12%);
 }
 
 /* Description Section */
@@ -295,13 +299,13 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: #6366f1;
+  accent-color: var(--accent);
 }
 
 /* Add Blog Button */
 .add-blog-btn {
   padding: 0.875rem 2rem;
-  background-color: #6366f1;
+  background-color: var(--accent);
   color: white;
   border: none;
   border-radius: 6px;
@@ -309,18 +313,18 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 2px 4px rgb(99 86 200 / 20%);
 }
 
 .add-blog-btn:hover {
-  background-color: #4f46e5;
-  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+  background-color: var(--accent-dark);
+  box-shadow: 0 4px 8px rgb(99 86 200 / 26%);
   transform: translateY(-1px);
 }
 
 .add-blog-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 2px 4px rgb(99 86 200 / 20%);
 }
 .mnb{
   object-fit: cover;
